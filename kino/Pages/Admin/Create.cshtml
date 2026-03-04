@@ -1,0 +1,49 @@
+@page
+@model kino.Pages.Admin.CreateModel
+@{
+    ViewData["Title"] = "Добавить фильм";
+}
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Добавить фильм</h1>
+        <a asp-page="/Admin/Index" class="btn btn-secondary">Назад</a>
+    </div>
+
+    <div class="admin-form">
+        <form method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            
+            <div class="form-group">
+                <label asp-for="Input.Title"></label>
+                <input asp-for="Input.Title" class="form-control" />
+                <span asp-validation-for="Input.Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Year"></label>
+                <input asp-for="Input.Year" class="form-control" type="number" />
+                <span asp-validation-for="Input.Year" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Genre"></label>
+                <input asp-for="Input.Genre" class="form-control" />
+                <span asp-validation-for="Input.Genre" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Description"></label>
+                <textarea asp-for="Input.Description" class="form-control" rows="5"></textarea>
+                <span asp-validation-for="Input.Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ImageFile">Постер</label>
+                <input asp-for="ImageFile" class="form-control" type="file" accept="image/*" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Создать</button>
+        </form>
+    </div>
+</div>

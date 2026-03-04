@@ -1,0 +1,44 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - КиноДум</title>
+    <link rel="stylesheet" href="~/kino.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left">
+                <a asp-page="/Index" class="logo">КИНОДУМ</a>
+            </div>
+            <div class="header-right">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-page="/Admin/Index" class="header-link">Админ-панель</a>
+                    }
+                    <span class="header-user">@User.Identity.Name</span>
+                    <a asp-page="/Account/Logout" class="header-link">Выход</a>
+                }
+                else
+                {
+                    <a asp-page="/Account/Login" class="btn-login">Войти</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

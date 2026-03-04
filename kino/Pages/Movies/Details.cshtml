@@ -1,0 +1,127 @@
+@page "{id:int}"
+@model kino.Pages.Movies.DetailsModel
+@{
+    ViewData["Title"] = Model.Movie.Title;
+}
+
+<div class="movie-details">
+    <div class="movie-details-header">
+        <div class="movie-poster-large">
+            @if (!string.IsNullOrEmpty(Model.Movie.ImagePath))
+            {
+                <img src="@Model.Movie.ImagePath" alt="@Model.Movie.Title" />
+            }
+            else
+            {
+                <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100%" height="100%" fill="#2c2c2c"/>
+                    <text x="50%" y="50%" font-size="24" fill="#666" text-anchor="middle" dy=".3em">@Model.Movie.Title</text>
+                </svg>
+            }
+        </div>
+        <div class="movie-details-info">
+            <h1>@Model.Movie.Title</h1>
+            <div class="movie-meta">
+                <span class="movie-year">@Model.Movie.Year</span>
+                <span class="movie-genre">@Model.Movie.Genre</span>
+            </div>
+            <div class="movie-rating-large">
+                <span class="rating-score">@Model.Movie.AverageRating.ToString("F1")</span>
+                <span class="rating-count">@Model.Movie.Ratings.Count оценок</span>
+            </div>
+            <p class="movie-description">@Model.Movie.Description</p>
+            
+            @if (Model.Movie.MovieActors.Any())
+            {
+                <div class="actors-section">
+                    <h3>В ролях</h3>
+                    <div class="actors-list">
+                        @foreach (var movieActor in Model.Movie.MovieActors)
+                        {
+                            <div class="actor-card">
+                                <a asp-page="/Actors/Details" asp-route-id="@movieActor.Actor.Id" class="actor-link">
+                                    <div class="actor-photo">
+                                        @if (!string.IsNullOrEmpty(movieActor.Actor.PhotoPath))
+                                        {
+                                            <img src="@movieActor.Actor.PhotoPath" alt="@movieActor.Actor.Name" />
+                                        }
+                                        else
+                                        {
+                                            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                                                <rect width="100%" height="100%" fill="#2c2c2c"/>
+                                                <circle cx="50%" cy="40%" r="20" fill="#666"/>
+                                                <path d="M 30 70 Q 50 60 70 70" stroke="#666" stroke-width="3" fill="none"/>
+                                            </svg>
+                                        }
+                                    </div>
+                                    <div class="actor-info">
+                                        <div class="actor-name">@movieActor.Actor.Name</div>
+                                        <div class="actor-role">@movieActor.Role</div>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+            
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="user-rating-section">
+                    <h3>Ваша оценка</h3>
+                    <form method="post" asp-page-handler="Rate">
+                        <input type="hidden" name="movieId" value="@Model.Movie.Id" />
+                        <div class="rating-buttons">
+                            @for (int i = 1; i <= 10; i++)
+                            {
+                                <button type="submit" name="score" value="@i" class="rating-btn @(Model.UserRating == i ? "active" : "")">@i</button>
+                            }
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="reviews-section">
+        <h2>Отзывы</h2>
+        
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="review-form">
+                <h3>Оставить отзыв</h3>
+                <form method="post" asp-page-handler="AddReview">
+                    <input type="hidden" name="movieId" value="@Model.Movie.Id" />
+                    <textarea name="content" class="form-control" rows="4" placeholder="Напишите ваш отзыв..." required></textarea>
+                    <button type="submit" class="btn btn-primary">Отправить</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="review-login-message">
+                <p>Чтобы оставить отзыв, необходимо <a asp-page="/Account/Login">войти</a> или <a asp-page="/Account/Register">зарегистрироваться</a></p>
+            </div>
+        }
+        
+        <div class="reviews-list">
+            @foreach (var review in Model.Movie.Reviews.OrderByDescending(r => r.CreatedAt))
+            {
+                <div class="review-item">
+                    <div class="review-header">
+                        <span class="review-author">@review.User.Email</span>
+                        <span class="review-date">@review.CreatedAt.ToString("dd.MM.yyyy")</span>
+                    </div>
+                    <p class="review-content">@review.Content</p>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <form method="post" asp-page-handler="DeleteReview" class="review-delete-form">
+                            <input type="hidden" name="reviewId" value="@review.Id" />
+                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

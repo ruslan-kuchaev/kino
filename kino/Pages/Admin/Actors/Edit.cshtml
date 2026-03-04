@@ -1,0 +1,75 @@
+@page "{id:int}"
+@model kino.Pages.Admin.Actors.EditModel
+@{
+    ViewData["Title"] = "Редактировать актера";
+}
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Редактировать актера</h1>
+        <a asp-page="/Admin/Actors/Index" class="btn btn-secondary">Назад</a>
+    </div>
+
+    <div class="admin-form">
+        <form method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            
+            <div class="form-group">
+                <label asp-for="Input.Name"></label>
+                <input asp-for="Input.Name" class="form-control" />
+                <span asp-validation-for="Input.Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.BirthDate">Дата рождения</label>
+                <input asp-for="Input.BirthDate" class="form-control" type="date" />
+                <span asp-validation-for="Input.BirthDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Biography"></label>
+                <textarea asp-for="Input.Biography" class="form-control" rows="5"></textarea>
+                <span asp-validation-for="Input.Biography" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Текущее фото</label>
+                @if (!string.IsNullOrEmpty(Model.CurrentPhotoPath))
+                {
+                    <div>
+                        <img src="@Model.CurrentPhotoPath" alt="Фото" style="max-width: 150px; border-radius: 50%;" />
+                    </div>
+                }
+                else
+                {
+                    <p>Нет фото</p>
+                }
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PhotoFile">Новое фото (оставьте пустым, чтобы не менять)</label>
+                <input asp-for="PhotoFile" class="form-control" type="file" accept="image/*" />
+            </div>
+
+            <div class="form-group">
+                <label>Фильмы и роли</label>
+                <div class="movies-roles-list">
+                    @for (int i = 0; i < Model.MovieRoles.Count; i++)
+                    {
+                        var movie = Model.AvailableMovies[i];
+                        <div class="movie-role-item">
+                            <input type="hidden" asp-for="MovieRoles[i].MovieId" />
+                            <label class="movie-role-checkbox">
+                                <input type="checkbox" asp-for="MovieRoles[i].IsSelected" />
+                                <span>@movie.Text</span>
+                            </label>
+                            <input asp-for="MovieRoles[i].Role" class="form-control role-input" placeholder="Роль в фильме" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </form>
+    </div>
+</div>

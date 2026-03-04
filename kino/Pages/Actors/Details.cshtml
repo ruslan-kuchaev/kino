@@ -1,0 +1,71 @@
+@page "{id:int}"
+@model kino.Pages.Actors.DetailsModel
+@{
+    ViewData["Title"] = Model.Actor.Name;
+}
+
+<div class="actor-details">
+    <div class="actor-details-header">
+        <div class="actor-photo-large">
+            @if (!string.IsNullOrEmpty(Model.Actor.PhotoPath))
+            {
+                <img src="@Model.Actor.PhotoPath" alt="@Model.Actor.Name" />
+            }
+            else
+            {
+                <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100%" height="100%" fill="#2c2c2c"/>
+                    <circle cx="50%" cy="40%" r="60" fill="#666"/>
+                    <path d="M 80 180 Q 150 140 220 180" stroke="#666" stroke-width="8" fill="none"/>
+                </svg>
+            }
+        </div>
+        <div class="actor-details-info">
+            <h1>@Model.Actor.Name</h1>
+            @if (Model.Actor.BirthDate.HasValue)
+            {
+                <div class="actor-birthdate">
+                    <span>Дата рождения: @Model.Actor.BirthDate.Value.ToString("dd.MM.yyyy")</span>
+                </div>
+            }
+            <div class="actor-biography">
+                <h3>Биография</h3>
+                <p>@Model.Actor.Biography</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="actor-movies-section">
+        <h2>Фильмография</h2>
+        <div class="movies-grid">
+            @foreach (var movieActor in Model.Actor.MovieActors.OrderByDescending(ma => ma.Movie.Year))
+            {
+                <div class="movie-card">
+                    <a asp-page="/Movies/Details" asp-route-id="@movieActor.Movie.Id" class="movie-link">
+                        <div class="movie-poster">
+                            @if (!string.IsNullOrEmpty(movieActor.Movie.ImagePath))
+                            {
+                                <img src="@movieActor.Movie.ImagePath" alt="@movieActor.Movie.Title" />
+                            }
+                            else
+                            {
+                                <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="100%" height="100%" fill="#2c2c2c"/>
+                                    <text x="50%" y="50%" font-size="20" fill="#666" text-anchor="middle" dy=".3em">@movieActor.Movie.Title</text>
+                                </svg>
+                            }
+                            <div class="movie-rating">
+                                @movieActor.Movie.AverageRating.ToString("F1")
+                            </div>
+                        </div>
+                        <div class="movie-info">
+                            <h3 class="movie-title">@movieActor.Movie.Title</h3>
+                            <p class="movie-year">@movieActor.Movie.Year, @movieActor.Movie.Genre</p>
+                            <p class="movie-role">Роль: @movieActor.Role</p>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

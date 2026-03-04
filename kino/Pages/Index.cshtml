@@ -1,0 +1,116 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "КиноДум";
+}
+
+<div class="movies-container">
+    <div class="movies-header">
+        <h1>Готово</h1>
+        <div class="search-filter-container">
+            <div class="search-form">
+                <input type="text" id="searchInput" placeholder="Поиск фильмов..." class="search-input" />
+                <select id="sortSelect" class="filter-select">
+                    <option value="">Сортировка</option>
+                    <option value="rating">По рейтингу</option>
+                    <option value="title">По алфавиту</option>
+                    <option value="year">По году</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <div id="moviesGrid" class="movies-grid">
+        @foreach (var movie in Model.Movies)
+        {
+            <div class="movie-card">
+                <a asp-page="/Movies/Details" asp-route-id="@movie.Id" class="movie-link">
+                    <div class="movie-poster">
+                        @if (!string.IsNullOrEmpty(movie.ImagePath))
+                        {
+                            <img src="@movie.ImagePath" alt="@movie.Title" />
+                        }
+                        else
+                        {
+                            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="100%" height="100%" fill="#2c2c2c"/>
+                                <text x="50%" y="50%" font-size="20" fill="#666" text-anchor="middle" dy=".3em">@movie.Title</text>
+                            </svg>
+                        }
+                        <div class="movie-rating">
+                            @movie.AverageRating.ToString("F1")
+                        </div>
+                    </div>
+                    <div class="movie-info">
+                        <h3 class="movie-title">@movie.Title</h3>
+                        <p class="movie-year">@movie.Year, @movie.Genre</p>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+    
+    <div id="noResults" class="no-results" style="display: none;">
+        <p>Фильмы не найдены</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let searchTimeout;
+        const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+        const moviesGrid = document.getElementById('moviesGrid');
+        const noResults = document.getElementById('noResults');
+
+        function loadMovies() {
+            const search = searchInput.value;
+            const sortBy = sortSelect.value;
+            
+            fetch(`/Api/Movies?search=${encodeURIComponent(search)}&sortBy=${encodeURIComponent(sortBy)}`)
+                .then(response => response.json())
+                .then(movies => {
+                    if (movies.length === 0) {
+                        moviesGrid.style.display = 'none';
+                        noResults.style.display = 'block';
+                    } else {
+                        moviesGrid.style.display = 'grid';
+                        noResults.style.display = 'none';
+                        
+                        moviesGrid.innerHTML = movies.map(movie => `
+                            <div class="movie-card">
+                                <a href="/Movies/Details/${movie.id}" class="movie-link">
+                                    <div class="movie-poster">
+                                        ${movie.imagePath 
+                                            ? `<img src="${movie.imagePath}" alt="${movie.title}" />`
+                                            : `<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                                                <rect width="100%" height="100%" fill="#2c2c2c"/>
+                                                <text x="50%" y="50%" font-size="20" fill="#666" text-anchor="middle" dy=".3em">${movie.title}</text>
+                                               </svg>`
+                                        }
+                                        <div class="movie-rating">
+                                            ${movie.averageRating.toFixed(1)}
+                                        </div>
+                                    </div>
+                                    <div class="movie-info">
+                                        <h3 class="movie-title">${movie.title}</h3>
+                                        <p class="movie-year">${movie.year}, ${movie.genre}</p>
+                                    </div>
+                                </a>
+                            </div>
+                        `).join('');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading movies:', error);
+                });
+        }
+
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(loadMovies, 300);
+        });
+
+        sortSelect.addEventListener('change', loadMovies);
+    </script>
+}
